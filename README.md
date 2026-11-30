@@ -58,8 +58,14 @@ build the exe yourself.
 go install github.com/tc-hib/go-winres@latest
 go test ./...            # runs on Linux, except for dragging files out
 ./run.sh                 # build scp4win.exe and run it with Wine
+./run.sh -demo           # the same, with a sample cloud for screenshots
 ./release.sh [minor]     # build the MSI and the portable exes, publish a GitHub release
 ```
+
+`scp4win.exe -demo` shows a sample cloud instead of your own connections, to
+take screenshots. The sample files are served from memory by an SSH server
+inside the program, so everything works as usual. Your settings are not read
+or changed.
 
 `release.sh` signs the exes and the MSI with
 [ssctl](https://github.com/mevdschee/simplysign-go) and the Certum certificate

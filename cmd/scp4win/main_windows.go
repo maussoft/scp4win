@@ -2,6 +2,7 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"log/slog"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"runtime/debug"
 
 	"github.com/mevdschee/scp4win/internal/config"
+	"github.com/mevdschee/scp4win/internal/demo"
 	"github.com/mevdschee/scp4win/internal/logging"
 	"github.com/mevdschee/scp4win/internal/ui"
 	wui "github.com/rodrigocfd/windigo/ui"
@@ -20,6 +22,9 @@ var version = "dev"
 
 func main() {
 	runtime.LockOSThread() // the Win32 GUI is single-threaded
+
+	demoMode := flag.Bool("demo", false, "show a sample cloud for screenshots, without using your settings")
+	flag.Parse()
 
 	dir, err := config.Dir()
 	if err != nil {
@@ -40,7 +45,8 @@ func main() {
 			}
 		}
 	}
-	slog.Info("start", "version", version, "commit", commit, "go", runtime.Version(), "settings", dir, "log", logFile)
+	slog.Info("start", "version", version, "commit", commit, "go", runtime.Version(), "settings", dir, "log", logFile,
+		"demo", *demoMode)
 	defer func() {
 		if r := recover(); r != nil {
 			slog.Error("crash", "panic", fmt.Sprint(r), "stack", string(debug.Stack()))
@@ -55,13 +61,27 @@ func main() {
 	}
 	defer win.OleUninitialize()
 
+	if *demoMode {
+		// The sample cloud has settings of its own, in a temporary folder.
+		d, err := demo.Start()
+		if err != nil {
+			slog.Error("start demo", "err", err)
+			wui.MsgError(nil, "scp4win", "Could not start the demo", err.Error())
+			os.Exit(1)
+		}
+		code := ui.Run(d.Dir, d.Config, version, d.RemoteConfig)
+		d.Close()
+		slog.Info("exit", "code", code)
+		os.Exit(code)
+	}
+
 	cfg, err := config.Load(dir)
 	if err != nil {
 		slog.Error("read settings", "err", err)
 		wui.MsgError(nil, "scp4win", "Could not read settings", err.Error())
 		cfg = &config.Config{}
 	}
-	code := ui.Run(dir, cfg, version)
+	code := ui.Run(dir, cfg, version, config.Profile.RemoteConfig)
 	slog.Info("exit", "code", code)
 	os.Exit(code)
 }

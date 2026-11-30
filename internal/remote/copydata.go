@@ -17,6 +17,9 @@ var ErrCopyUnsupported = errors.New("the server does not support server-side cop
 // CanCopy reports whether the server supports server-side copy with the
 // copy-data extension (OpenSSH 9.0 and later).
 func (c *Client) CanCopy() bool {
+	if c.copyData != nil {
+		return true
+	}
 	_, ok := c.sftp.HasExtension("copy-data")
 	return ok
 }
@@ -26,6 +29,9 @@ func (c *Client) CanCopy() bool {
 // copy-data extension. pkg/sftp has no API for it, so this runs a minimal
 // SFTP v3 conversation (open, copy-data, close) on a session of its own.
 func (c *Client) RawCopyData(ctx context.Context, from, to string) error {
+	if c.copyData != nil {
+		return c.copyData(ctx, c.abs(from), c.abs(to))
+	}
 	if !c.CanCopy() {
 		return ErrCopyUnsupported
 	}

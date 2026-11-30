@@ -5,6 +5,7 @@
 package remote
 
 import (
+	"context"
 	"net"
 	"strconv"
 	"time"
@@ -43,6 +44,11 @@ type Config struct {
 	Timeout time.Duration
 	// KeepAlive interval. Defaults to 30s. Negative disables keepalives.
 	KeepAlive time.Duration
+
+	// CopyData, when set, copies a file on the server in place of the
+	// copy-data extension. It gets absolute server paths. The demo sets it:
+	// its server runs in this process and does not have the extension.
+	CopyData func(ctx context.Context, from, to string) error
 }
 
 func (c Config) addr() string {

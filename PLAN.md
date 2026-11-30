@@ -244,6 +244,8 @@ internal/icons/        Fluent SVG icons, rasterised at any size and colour
 internal/logging/      log file setup
 internal/update/       GitHub release check and MSI download
 internal/sshtest/      in-process SSH server for tests (OpenSSH rename rules)
+internal/demo/         sample cloud for screenshots (-demo): an in-process SSH
+                       server with made-up files in memory, sample connections
 internal/ui/           windigo windows, toolbars, dialogs, drag and drop
 tools/genicon/         renders the app icon (Fluent cloud) into winres/
 tools/mkico/           packs the PNGs into the installer's .ico

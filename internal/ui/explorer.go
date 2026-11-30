@@ -65,9 +65,10 @@ type Explorer struct {
 	statusText, countText *ui.Static // status line at the bottom
 	progressWnd           *ui.Modal  // open progress window, if any
 
-	cfgDir  string
-	cfg     *config.Config
-	version string
+	cfgDir       string
+	cfg          *config.Config
+	version      string
+	remoteConfig func(config.Profile) remote.Config
 
 	ctx    context.Context
 	cancel context.CancelFunc
@@ -115,8 +116,10 @@ type Explorer struct {
 
 // Run shows the explorer and blocks until it is closed. version is the
 // release version ("dev" for development builds, which skip update checks).
-func Run(cfgDir string, cfg *config.Config, version string) int {
-	me := &Explorer{cfgDir: cfgDir, cfg: cfg, version: version}
+// remoteConfig says how a connection reaches its server; that is
+// config.Profile.RemoteConfig, except in the demo.
+func Run(cfgDir string, cfg *config.Config, version string, remoteConfig func(config.Profile) remote.Config) int {
+	me := &Explorer{cfgDir: cfgDir, cfg: cfg, version: version, remoteConfig: remoteConfig}
 	me.ctx, me.cancel = context.WithCancel(context.Background())
 	me.build()
 	me.events()
@@ -372,7 +375,7 @@ func (me *Explorer) promptConnect(newTab bool) {
 // connect opens a connection. When automatic (at startup) a failure opens
 // the connection manager after the error.
 func (me *Explorer) connect(p config.Profile, automatic, newTab bool) {
-	rc := p.RemoteConfig()
+	rc := me.remoteConfig(p)
 	rc.TrustHost = func(host string, key ssh.PublicKey) bool {
 		trusted := false
 		me.onUI(func() {

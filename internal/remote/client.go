@@ -26,6 +26,8 @@ type Client struct {
 	agent io.Closer
 	root  string // absolute, cleaned server path of the cloud folder
 
+	copyData func(ctx context.Context, from, to string) error // Config.CopyData
+
 	probeOnce sync.Once
 	replaces  bool
 	probeErr  error
@@ -121,6 +123,8 @@ func Dial(ctx context.Context, cfg Config) (c *Client, err error) {
 		agent: agentConn,
 		root:  root,
 		done:  make(chan struct{}),
+
+		copyData: cfg.CopyData,
 	}
 	go func() {
 		err := sshClient.Wait()
