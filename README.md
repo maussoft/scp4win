@@ -5,7 +5,7 @@ The ultimate simple cloud storage client. As simple as it gets.
 Your cloud is any server you can SSH into. No sync engine, no daemon, no
 database, no vendor. Just a Windows window on a folder on your server.
 
-![scp4win](screenshot.png)
+![scp4win](screenshot1.png)
 
 - **Browse** the server like Windows Explorer: rename, move, copy and delete
   happen directly on the server.
