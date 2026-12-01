@@ -9,7 +9,8 @@ import (
 
 // The Windows OpenSSH agent listens on a named pipe. A byte-mode named pipe
 // can be opened like a regular file, which is enough for the agent protocol
-// (strict request/response).
+// (strict request/response). Such a handle cannot read and write at the same
+// time, which is why newAgentClient makes a client that does not try to.
 const windowsAgentPipe = `\\.\pipe\openssh-ssh-agent`
 
 func dialAgent() (io.ReadWriteCloser, error) {

@@ -10,7 +10,6 @@ import (
 	"sync"
 
 	"golang.org/x/crypto/ssh"
-	"golang.org/x/crypto/ssh/agent"
 )
 
 // Authentication methods of a connection profile.
@@ -61,7 +60,7 @@ func authMethods(cfg Config) ([]ssh.AuthMethod, io.Closer, error) {
 		if err != nil {
 			return nil, nil, fmt.Errorf("Pageant: %w", err)
 		}
-		signers, err := agent.NewClient(conn).Signers()
+		signers, err := newAgentClient(conn).Signers()
 		if err != nil || len(signers) == 0 {
 			conn.Close()
 			if err == nil {
@@ -82,7 +81,7 @@ func authMethods(cfg Config) ([]ssh.AuthMethod, io.Closer, error) {
 	case AuthAuto:
 		var signers []ssh.Signer
 		if conn, err := dialAgent(); err == nil {
-			if s, err := agent.NewClient(conn).Signers(); err == nil && len(s) > 0 {
+			if s, err := newAgentClient(conn).Signers(); err == nil && len(s) > 0 {
 				signers = append(signers, s...)
 				closers = append(closers, conn)
 				slog.Debug("auth: ssh-agent", "keys", len(s))
@@ -91,7 +90,7 @@ func authMethods(cfg Config) ([]ssh.AuthMethod, io.Closer, error) {
 			}
 		}
 		if conn, err := dialPageant(); err == nil {
-			if s, err := agent.NewClient(conn).Signers(); err == nil && len(s) > 0 {
+			if s, err := newAgentClient(conn).Signers(); err == nil && len(s) > 0 {
 				signers = append(signers, s...)
 				closers = append(closers, conn)
 				slog.Debug("auth: pageant", "keys", len(s))
