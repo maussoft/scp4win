@@ -12,9 +12,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/mevdschee/scp4win/internal/app"
-	"github.com/mevdschee/scp4win/internal/logging"
-	"github.com/mevdschee/scp4win/internal/update"
+	"github.com/maussoft/scp4win/internal/app"
+	"github.com/maussoft/scp4win/internal/logging"
+	"github.com/maussoft/scp4win/internal/update"
 	"github.com/rodrigocfd/windigo/co"
 	"github.com/rodrigocfd/windigo/ui"
 )

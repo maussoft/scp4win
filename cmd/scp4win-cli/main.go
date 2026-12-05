@@ -24,9 +24,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/mevdschee/scp4win/internal/remote"
-	"github.com/mevdschee/scp4win/internal/transfer"
-	"github.com/mevdschee/scp4win/internal/transferlog"
+	"github.com/maussoft/scp4win/internal/remote"
+	"github.com/maussoft/scp4win/internal/transfer"
+	"github.com/maussoft/scp4win/internal/transferlog"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/term"
 )

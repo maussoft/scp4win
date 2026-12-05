@@ -22,7 +22,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/mevdschee/scp4win/internal/remote"
+	"github.com/maussoft/scp4win/internal/remote"
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"

@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/mevdschee/scp4win/internal/app"
-	"github.com/mevdschee/scp4win/internal/logging"
+	"github.com/maussoft/scp4win/internal/app"
+	"github.com/maussoft/scp4win/internal/logging"
 	"github.com/rodrigocfd/windigo/co"
 	"github.com/rodrigocfd/windigo/ui"
 	"github.com/rodrigocfd/windigo/win"

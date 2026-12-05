@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/mevdschee/scp4win/internal/remote"
+	"github.com/maussoft/scp4win/internal/remote"
 )
 
 // Profile is one saved connection.

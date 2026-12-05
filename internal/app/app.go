@@ -18,10 +18,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/mevdschee/scp4win/internal/dragdata"
-	"github.com/mevdschee/scp4win/internal/remote"
-	"github.com/mevdschee/scp4win/internal/transfer"
-	"github.com/mevdschee/scp4win/internal/transferlog"
+	"github.com/maussoft/scp4win/internal/dragdata"
+	"github.com/maussoft/scp4win/internal/remote"
+	"github.com/maussoft/scp4win/internal/transfer"
+	"github.com/maussoft/scp4win/internal/transferlog"
 )
 
 // App is one open connection profile.

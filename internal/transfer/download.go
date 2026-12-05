@@ -11,8 +11,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/mevdschee/scp4win/internal/remote"
-	"github.com/mevdschee/scp4win/internal/transferlog"
+	"github.com/maussoft/scp4win/internal/remote"
+	"github.com/maussoft/scp4win/internal/transferlog"
 )
 
 // send streams a local file into a new remote file, hashing what it sends.

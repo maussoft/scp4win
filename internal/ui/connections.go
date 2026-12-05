@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/mevdschee/scp4win/internal/config"
-	"github.com/mevdschee/scp4win/internal/remote"
+	"github.com/maussoft/scp4win/internal/config"
+	"github.com/maussoft/scp4win/internal/remote"
 	"github.com/rodrigocfd/windigo/co"
 	"github.com/rodrigocfd/windigo/ui"
 	"github.com/rodrigocfd/windigo/win"

@@ -15,16 +15,16 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/mevdschee/scp4win/internal/icons"
-	"github.com/mevdschee/scp4win/internal/update"
+	"github.com/maussoft/scp4win/internal/icons"
+	"github.com/maussoft/scp4win/internal/update"
 	"github.com/rodrigocfd/windigo/co"
 	"github.com/rodrigocfd/windigo/ui"
 	"github.com/rodrigocfd/windigo/win"
 )
 
 const (
-	repoURL = "https://github.com/mevdschee/scp4win"
-	author  = "Maurits van der Schee"
+	repoURL = "https://github.com/maussoft/scp4win"
+	author  = "Maussoft B.V."
 )
 
 var (
@@ -69,8 +69,8 @@ func appIconList(size int) uintptr {
 
 // showAbout shows the About window.
 func showAbout(parent ui.Parent, version string) {
-	wnd := newModal(parent, ui.OptsModal().Title("About scp4win").Size(ui.Dpi(460, 232)))
-	x, w := 132, 310
+	wnd := newModal(parent, ui.OptsModal().Title("About scp4win").Size(ui.Dpi(480, 232)))
+	x, w := 132, 330
 	text := func(t string, y, h int, style co.SS) *ui.Static {
 		return ui.NewStatic(wnd, ui.OptsStatic().Text(t).Position(ui.Dpi(x, y)).Size(ui.Dpi(w, h)).
 			CtrlStyle(co.SS_LEFT|co.SS_NOPREFIX|style))
@@ -83,7 +83,7 @@ func showAbout(parent ui.Parent, version string) {
 	title := text("scp4win", 20, 34, 0)
 	text(ver, 58, 20, 0)
 	text("The ultimate simple cloud storage client.", 86, 20, 0)
-	text(fmt.Sprintf("© %d %s", max(time.Now().Year(), 2026), author), 114, 20, 0)
+	text(fmt.Sprintf("© %d %s (author: Maurits van der Schee)", max(time.Now().Year(), 2026), author), 114, 20, 0)
 	text("Released under the MIT License.", 136, 20, 0)
 	text("Icons: Fluent UI System Icons by Microsoft (MIT).", 180, 20, 0)
 

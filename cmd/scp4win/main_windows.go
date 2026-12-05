@@ -9,10 +9,10 @@ import (
 	"runtime"
 	"runtime/debug"
 
-	"github.com/mevdschee/scp4win/internal/config"
-	"github.com/mevdschee/scp4win/internal/demo"
-	"github.com/mevdschee/scp4win/internal/logging"
-	"github.com/mevdschee/scp4win/internal/ui"
+	"github.com/maussoft/scp4win/internal/config"
+	"github.com/maussoft/scp4win/internal/demo"
+	"github.com/maussoft/scp4win/internal/logging"
+	"github.com/maussoft/scp4win/internal/ui"
 	wui "github.com/rodrigocfd/windigo/ui"
 	"github.com/rodrigocfd/windigo/win"
 )

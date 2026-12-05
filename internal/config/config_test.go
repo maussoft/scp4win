@@ -3,7 +3,7 @@ package config
 import (
 	"os"
 
-	"github.com/mevdschee/scp4win/internal/remote"
+	"github.com/maussoft/scp4win/internal/remote"
 	"path/filepath"
 	"testing"
 )

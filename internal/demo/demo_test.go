@@ -7,9 +7,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/mevdschee/scp4win/internal/app"
-	"github.com/mevdschee/scp4win/internal/config"
-	"github.com/mevdschee/scp4win/internal/remote"
+	"github.com/maussoft/scp4win/internal/app"
+	"github.com/maussoft/scp4win/internal/config"
+	"github.com/maussoft/scp4win/internal/remote"
 )
 
 var bg = context.Background()

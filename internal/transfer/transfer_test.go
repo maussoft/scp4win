@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mevdschee/scp4win/internal/remote"
-	"github.com/mevdschee/scp4win/internal/sshtest"
-	"github.com/mevdschee/scp4win/internal/transferlog"
+	"github.com/maussoft/scp4win/internal/remote"
+	"github.com/maussoft/scp4win/internal/sshtest"
+	"github.com/maussoft/scp4win/internal/transferlog"
 )
 
 var bg = context.Background()

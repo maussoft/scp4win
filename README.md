@@ -23,7 +23,7 @@ database, no vendor. Just a Windows window on a folder on your server.
 ## Get started
 
 You need to be on Windows 11. Install the MSI from the
-[releases](https://github.com/mevdschee/scp4win/releases). It installs for
+[releases](https://github.com/maussoft/scp4win/releases). It installs for
 your user only and does not need admin rights. Run scp4win from
 the Start menu, enter your server, username and remote folder, and you have a
 cloud. Log in with your SSH agent, Pageant, a key file or a password. Use "Check

@@ -47,7 +47,7 @@ if ! command -v ssctl >/dev/null || ! ssctl info >/dev/null; then
 	exit 1
 fi
 sign() {
-	ssctl sign --name scp4win --url https://github.com/mevdschee/scp4win "$1"
+	ssctl sign --name scp4win --url https://github.com/maussoft/scp4win "$1"
 }
 
 # Bump the version.

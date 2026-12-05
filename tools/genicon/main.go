@@ -14,7 +14,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/mevdschee/scp4win/internal/icons"
+	"github.com/maussoft/scp4win/internal/icons"
 )
 
 func main() {

@@ -1,8 +1,8 @@
 package demo
 
 import (
-	"github.com/mevdschee/scp4win/internal/config"
-	"github.com/mevdschee/scp4win/internal/remote"
+	"github.com/maussoft/scp4win/internal/config"
+	"github.com/maussoft/scp4win/internal/remote"
 )
 
 // status is what the Status column shows for a sample file.

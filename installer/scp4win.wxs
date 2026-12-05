@@ -16,7 +16,7 @@
 
     <Icon Id="scp4win.ico" SourceFile="$(var.IconPath)"/>
     <Property Id="ARPPRODUCTICON" Value="scp4win.ico"/>
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/mevdschee/scp4win"/>
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/maussoft/scp4win"/>
 
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="LocalAppDataFolder">

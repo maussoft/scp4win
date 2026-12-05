@@ -28,7 +28,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/mevdschee/scp4win/internal/dragdata"
+	"github.com/maussoft/scp4win/internal/dragdata"
 	"github.com/rodrigocfd/windigo/co"
 	"github.com/rodrigocfd/windigo/win"
 )

@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/mevdschee/scp4win/internal/remote"
-	"github.com/mevdschee/scp4win/internal/sshtest"
+	"github.com/maussoft/scp4win/internal/remote"
+	"github.com/maussoft/scp4win/internal/sshtest"
 	"golang.org/x/crypto/ssh"
 )
 

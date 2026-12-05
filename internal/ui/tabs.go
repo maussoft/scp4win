@@ -11,9 +11,9 @@ package ui
 import (
 	"log/slog"
 
-	"github.com/mevdschee/scp4win/internal/app"
-	"github.com/mevdschee/scp4win/internal/config"
-	"github.com/mevdschee/scp4win/internal/remote"
+	"github.com/maussoft/scp4win/internal/app"
+	"github.com/maussoft/scp4win/internal/config"
+	"github.com/maussoft/scp4win/internal/remote"
 )
 
 // session is one tab.

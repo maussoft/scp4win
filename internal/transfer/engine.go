@@ -27,8 +27,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mevdschee/scp4win/internal/remote"
-	"github.com/mevdschee/scp4win/internal/transferlog"
+	"github.com/maussoft/scp4win/internal/remote"
+	"github.com/maussoft/scp4win/internal/transferlog"
 )
 
 // Mode selects what an upload does with an existing, different version.
