@@ -7,7 +7,7 @@
 -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="*" Name="scp4win" Language="1033" Version="$(var.Version)"
-           Manufacturer="Maurits van der Schee" UpgradeCode="A0F6BE47-E90C-4943-A201-5A906FEA1DCF">
+           Manufacturer="Maussoft B.V." UpgradeCode="A0F6BE47-E90C-4943-A201-5A906FEA1DCF">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
              Description="scp4win $(var.Version)" Comments="Cloud storage over SSH for Windows"/>
     <Media Id="1" Cabinet="scp4win.cab" EmbedCab="yes"/>
