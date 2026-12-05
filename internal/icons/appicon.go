@@ -1,50 +1,52 @@
 package icons
 
 import (
+	"bytes"
+	"embed"
+	"fmt"
 	"image"
-	"image/color"
 	"image/draw"
-	"math"
+	"image/png"
+
+	xdraw "golang.org/x/image/draw"
 )
 
-// Background is the app icon's colour, the Windows accent blue.
-var Background = color.RGBA{0x00, 0x78, 0xd4, 0xff}
+// The application icon is app/icon.svg, a cloud folder. It uses a gradient,
+// which the SVG renderer of this package cannot draw, so tools/genicon
+// renders it to the PNG files embedded here (and to winres/).
+//
+//go:embed app/icon256.png app/icon48.png app/icon32.png app/icon16.png
+var appFS embed.FS
 
-// AppIcon renders the application icon at an exact size: a white Fluent
-// cloud on a rounded accent blue square (corner radius 22% of the size,
-// supersampled for smooth edges). Rendering at the exact size keeps it sharp,
-// unlike scaling one of the icon resource's fixed sizes.
+// AppSizes are the sizes the application icon is rendered at.
+var AppSizes = []int{16, 32, 48, 256}
+
+// AppIcon returns the application icon at an exact size: one of the rendered
+// sizes as it is, any other size scaled down from the next larger one.
 func AppIcon(size int) *image.RGBA {
-	img := image.NewRGBA(image.Rect(0, 0, size, size))
-	const ss = 4 // supersampling per axis
-	r := 0.22 * float64(size)
-	for y := 0; y < size; y++ {
-		for x := 0; x < size; x++ {
-			hits := 0
-			for sy := 0; sy < ss; sy++ {
-				for sx := 0; sx < ss; sx++ {
-					if inRoundedRect(float64(x)+(float64(sx)+0.5)/ss, float64(y)+(float64(sy)+0.5)/ss, float64(size), r) {
-						hits++
-					}
-				}
-			}
-			a := hits * 255 / (ss * ss)
-			img.SetRGBA(x, y, color.RGBA{ // premultiplied
-				uint8(int(Background.R) * a / 255), uint8(int(Background.G) * a / 255),
-				uint8(int(Background.B) * a / 255), uint8(a),
-			})
+	out := image.NewRGBA(image.Rect(0, 0, size, size))
+	if size <= 0 {
+		return out
+	}
+	from := AppSizes[len(AppSizes)-1]
+	for _, s := range AppSizes {
+		if s >= size {
+			from = s
+			break
 		}
 	}
-	cloudSize := int(math.Round(0.7 * float64(size)))
-	if cloud, err := Render("cloud_filled", cloudSize, color.RGBA{0xff, 0xff, 0xff, 0xff}); err == nil {
-		off := (size - cloudSize) / 2
-		draw.Draw(img, image.Rect(off, off, off+cloudSize, off+cloudSize), cloud, image.Point{}, draw.Over)
+	data, err := appFS.ReadFile(fmt.Sprintf("app/icon%d.png", from))
+	if err != nil {
+		return out
 	}
-	return img
-}
-
-func inRoundedRect(x, y, size, r float64) bool {
-	cx := math.Max(r, math.Min(x, size-r))
-	cy := math.Max(r, math.Min(y, size-r))
-	return (x-cx)*(x-cx)+(y-cy)*(y-cy) <= r*r
+	src, err := png.Decode(bytes.NewReader(data))
+	if err != nil {
+		return out
+	}
+	if from == size {
+		draw.Draw(out, out.Bounds(), src, src.Bounds().Min, draw.Src)
+	} else {
+		xdraw.CatmullRom.Scale(out, out.Bounds(), src, src.Bounds(), xdraw.Src, nil)
+	}
+	return out
 }

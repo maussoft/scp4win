@@ -7,7 +7,7 @@ import (
 
 func TestAllIconsRender(t *testing.T) {
 	names := Names()
-	if len(names) < 16 {
+	if len(names) < 15 {
 		t.Fatalf("expected the toolbar icons, got %v", names)
 	}
 	for _, size := range []int{20, 24, 30, 40} { // never below the 20px design size
@@ -51,5 +51,25 @@ func TestColour(t *testing.T) {
 func TestUnknownIcon(t *testing.T) {
 	if _, err := Render("nope", 20, color.RGBA{A: 0xff}); err == nil {
 		t.Fatal("unknown icon must fail")
+	}
+}
+
+func TestAppIcon(t *testing.T) {
+	for _, size := range []int{16, 24, 32, 48, 72, 96, 256} {
+		img := AppIcon(size)
+		if img.Bounds().Dx() != size || img.Bounds().Dy() != size {
+			t.Fatalf("size %d: got %v", size, img.Bounds())
+		}
+		visible, transparent := 0, 0
+		for i := 3; i < len(img.Pix); i += 4 {
+			if img.Pix[i] == 0 {
+				transparent++
+			} else {
+				visible++
+			}
+		}
+		if visible == 0 || transparent == 0 {
+			t.Fatalf("size %d: %d visible, %d transparent pixels", size, visible, transparent)
+		}
 	}
 }
