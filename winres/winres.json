@@ -38,16 +38,16 @@
     "#1": {
       "0000": {
         "fixed": {
-          "file_version": "0.3.14.31",
-          "product_version": "0.3.14.31"
+          "file_version": "0.3.15.32",
+          "product_version": "0.3.15.32"
         },
         "info": {
           "0409": {
             "FileDescription": "scp4win",
-            "FileVersion": "0.3.14",
+            "FileVersion": "0.3.15",
             "OriginalFilename": "scp4win.exe",
             "ProductName": "scp4win",
-            "ProductVersion": "0.3.14"
+            "ProductVersion": "0.3.15"
           }
         }
       }
