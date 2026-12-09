@@ -300,9 +300,9 @@ func (me *Explorer) moreMenu() {
 		{id: cmdShowTransfers, text: "&Transfers", enabled: me.isConnected() && !me.busy},
 		{id: cmdShowHidden, text: "Show &hidden files", enabled: !me.busy, checked: me.cfg.ShowHidden},
 		{},
-		{id: cmdCheckUpdates, text: "Check for &updates", enabled: !me.busy},
+		{id: cmdCheckUpdates, text: "Check for &updates...", enabled: !me.busy},
 		{},
-		{id: cmdAbout, text: "&About ...", enabled: !me.busy},
+		{id: cmdAbout, text: "&About scp4win", enabled: !me.busy},
 	}
 	switch popupMenuAt(me.wnd.Hwnd(), items, win.POINT{X: rc.Left, Y: rc.Bottom}) {
 	case cmdShowTransfers:
