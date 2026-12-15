@@ -11,8 +11,10 @@ import (
 
 	"github.com/maussoft/scp4win/internal/config"
 	"github.com/maussoft/scp4win/internal/demo"
+	"github.com/maussoft/scp4win/internal/diag"
 	"github.com/maussoft/scp4win/internal/logging"
 	"github.com/maussoft/scp4win/internal/ui"
+	"github.com/maussoft/scp4win/internal/update"
 	wui "github.com/rodrigocfd/windigo/ui"
 	"github.com/rodrigocfd/windigo/win"
 )
@@ -31,12 +33,15 @@ func main() {
 		wui.MsgError(nil, "scp4win", "No settings folder", err.Error())
 		os.Exit(1)
 	}
+	var logs []slog.Handler
 	logFile, closeLog, err := logging.Setup(dir)
 	if err != nil {
 		wui.MsgError(nil, "scp4win", "Could not open the log file", err.Error())
 	} else {
 		defer closeLog()
+		logs = append(logs, slog.Default().Handler())
 	}
+	diag.Start("scp4win", version, update.Verify, logs...)
 	commit := ""
 	if bi, ok := debug.ReadBuildInfo(); ok {
 		for _, s := range bi.Settings {
@@ -49,7 +54,7 @@ func main() {
 		"demo", *demoMode)
 	defer func() {
 		if r := recover(); r != nil {
-			slog.Error("crash", "panic", fmt.Sprint(r), "stack", string(debug.Stack()))
+			diag.Crash(r, debug.Stack())
 			wui.MsgError(nil, "scp4win", "scp4win crashed", fmt.Sprintf("%v\n\nDetails are in %s", r, logFile))
 			os.Exit(2)
 		}
@@ -71,8 +76,7 @@ func main() {
 		}
 		code := ui.Run(d.Dir, d.Config, version, d.RemoteConfig)
 		d.Close()
-		slog.Info("exit", "code", code)
-		os.Exit(code)
+		diag.Exit(code)
 	}
 
 	cfg, err := config.Load(dir)
@@ -82,6 +86,5 @@ func main() {
 		cfg = &config.Config{}
 	}
 	code := ui.Run(dir, cfg, version, config.Profile.RemoteConfig)
-	slog.Info("exit", "code", code)
-	os.Exit(code)
+	diag.Exit(code)
 }

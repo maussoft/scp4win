@@ -52,6 +52,12 @@ may still warn about a new release until enough people have downloaded it
 B.V. The source and the build script are in this repository, so you can also
 build the exe yourself.
 
+## Data
+
+When you record a problem in bugs4win, scp4win sends to it what you do and what
+it does, with pictures of its windows, until you stop the recording. What you
+type in password boxes is left out.
+
 ## Build
 
 ```
