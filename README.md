@@ -65,6 +65,7 @@ go install github.com/tc-hib/go-winres@latest
 go test ./...            # runs on Linux, except for dragging files out
 ./run.sh                 # build scp4win.exe and run it with Wine
 ./run.sh -demo           # the same, with a sample cloud for screenshots
+./screenshot.sh          # make the picture in this readme, with -demo in Wine
 ./release.sh [minor]     # build the MSI and the portable exes, publish a GitHub release
 ```
 
