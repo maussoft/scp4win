@@ -166,9 +166,9 @@ func setToolbarIcons(tb *ui.Toolbar) {
 // toolbar, and does not position itself (the window's layout code places
 // it). The background goes through TBSTYLE_CUSTOMERASE (the toolbar asks its
 // owner to erase it) and is also painted at the start of each paint, below
-// the buttons. In light mode Windows draws the buttons with their normal
-// hover, pressed and checked looks; in dark mode those looks are painted
-// here (the toolbar theme has no dark variant), and so are the separators.
+// the buttons. The buttons and the separators are painted here too: the
+// toolbar theme has no dark variant, puts the content of a button off its
+// centre and draws dark separators right after the button before them.
 func newToolbar(parent ui.Parent, bg func() uint32) *ui.Toolbar {
 	tb := ui.NewToolbar(parent, ui.OptsToolbar().
 		CtrlStyle(co.TBSTYLE_FLAT|co.TBSTYLE_LIST|co.TBSTYLE_TOOLTIPS|co.TBSTYLE_CUSTOMERASE).
@@ -186,27 +186,24 @@ func newToolbar(parent ui.Parent, bg func() uint32) *ui.Toolbar {
 			if rc, err := tb.Hwnd().GetClientRect(); err == nil {
 				fillRect(hdc, rc, bg())
 			}
-			if darkMode {
-				return co.CDRF_NOTIFYITEMDRAW | co.CDRF_NOTIFYPOSTPAINT
-			}
+			return co.CDRF_NOTIFYITEMDRAW | co.CDRF_NOTIFYPOSTPAINT
 		case co.CDDS_ITEMPREPAINT:
-			if !darkMode {
-				break
+			pressed, hot := -23, -15
+			if darkMode {
+				pressed, hot = 10, 18
 			}
 			st := p.Nmcd.UItemState
 			switch {
 			case st&co.CDIS_DISABLED != 0:
 			case st&(co.CDIS_SELECTED|co.CDIS_CHECKED) != 0:
-				roundRect(hdc, p.Nmcd.Rc, int32(ui.DpiX(4)), shade(bg(), 10))
+				roundRect(hdc, p.Nmcd.Rc, int32(ui.DpiX(4)), shade(bg(), pressed))
 			case st&co.CDIS_HOT != 0:
-				roundRect(hdc, p.Nmcd.Rc, int32(ui.DpiX(4)), shade(bg(), 18))
+				roundRect(hdc, p.Nmcd.Rc, int32(ui.DpiX(4)), shade(bg(), hot))
 			}
 			drawButton(tb, hdc, p.Nmcd)
 			return co.CDRF_SKIPDEFAULT
 		case co.CDDS_POSTPAINT:
-			if darkMode {
-				paintSeparators(tb, hdc, bg())
-			}
+			paintSeparators(tb, hdc, bg())
 		}
 		return co.CDRF_DODEFAULT
 	})
@@ -238,16 +235,12 @@ func drawButton(tb *ui.Toolbar, hdc uintptr, cd win.NMCUSTOMDRAW) {
 		msg, fg = co.TB_GETDISABLEDIMAGELIST, colors.textDisabled
 	}
 	imgList, _ := h.SendMessage(msg, 0, 0)
-	size := int32(toolbarIconSize[h])
+	size, gap := int32(toolbarIconSize[h]), int32(ui.DpiX(6))
 	rc := cd.Rc
-	gap, textW := int32(0), int32(0)
 	font, _ := h.SendMessage(co.WM_GETFONT, 0, 0)
 	old, _, _ := procSelectObject.Call(hdc, font)
 	defer procSelectObject.Call(hdc, old)
-	if b.showText {
-		gap, textW = int32(ui.DpiX(6)), textWidth(hdc, b.text)
-	}
-	x := rc.Left + (rc.Right-rc.Left-size-gap-textW)/2
+	x := rc.Left + (rc.Right-rc.Left-contentWidth(h, hdc, b))/2
 	y := rc.Top + (rc.Bottom-rc.Top-size)/2
 	procImageListDraw.Call(imgList, uintptr(b.image), hdc, uintptr(x), uintptr(y), 1) // ILD_TRANSPARENT
 	if b.showText {
@@ -257,10 +250,33 @@ func drawButton(tb *ui.Toolbar, hdc uintptr, cd win.NMCUSTOMDRAW) {
 	}
 }
 
-// paintSeparators paints the toolbar's separators as a thin line in the
-// divider colour over what the light toolbar theme drew.
+// contentWidth returns the width of a button's icon and label. The font of
+// the toolbar has to be selected in hdc.
+func contentWidth(h win.HWND, hdc uintptr, b buttonLook) int32 {
+	w := int32(toolbarIconSize[h])
+	if b.showText {
+		w += int32(ui.DpiX(6)) + textWidth(hdc, b.text)
+	}
+	return w
+}
+
+// paintSeparators paints the toolbar's separators as a thin line, halfway
+// between the icons and labels at its sides, over what the theme drew.
 func paintSeparators(tb *ui.Toolbar, hdc uintptr, bg uint32) {
 	h := tb.Hwnd()
+	font, _ := h.SendMessage(co.WM_GETFONT, 0, 0)
+	old, _, _ := procSelectObject.Call(hdc, font)
+	defer procSelectObject.Call(hdc, old)
+	// content returns where the icon and label of a button begin and end.
+	content := func(i int) (left, right int32) {
+		var tbb win.TBBUTTON
+		var rc win.RECT
+		h.SendMessage(co.TB_GETBUTTON, win.WPARAM(i), win.LPARAM(unsafe.Pointer(&tbb)))
+		h.SendMessage(co.TB_GETITEMRECT, win.WPARAM(i), win.LPARAM(unsafe.Pointer(&rc)))
+		w := contentWidth(h, hdc, toolbarButtons[h][uint16(tbb.IdCommand)])
+		left = rc.Left + (rc.Right-rc.Left-w)/2
+		return left, left + w
+	}
 	n, _ := h.SendMessage(co.TB_BUTTONCOUNT, 0, 0)
 	for i := 0; i < int(n); i++ {
 		var tbb win.TBBUTTON
@@ -272,6 +288,11 @@ func paintSeparators(tb *ui.Toolbar, hdc uintptr, bg uint32) {
 		h.SendMessage(co.TB_GETITEMRECT, win.WPARAM(i), win.LPARAM(unsafe.Pointer(&rc)))
 		fillRect(hdc, rc, bg)
 		x := (rc.Left + rc.Right) / 2
+		if i > 0 && i < int(n)-1 {
+			_, left := content(i - 1)
+			right, _ := content(i + 1)
+			x = (left + right) / 2
+		}
 		pad := (rc.Bottom - rc.Top) / 4
 		fillRect(hdc, win.RECT{Left: x, Top: rc.Top + pad, Right: x + 1, Bottom: rc.Bottom - pad}, colors.tabSeparator)
 	}
@@ -292,8 +313,8 @@ func setupToolbar(tb *ui.Toolbar, icons []string, size, padX, padY, spacing int)
 	toolbarIconSize[h] = size
 	setToolbarIcons(tb)
 	h.SendMessage(co.TB_SETPADDING, 0, win.LPARAM(uint32(padX)|uint32(padY)<<16))
-	// Wine does not implement TB_SETMETRICS (it logs an error); there the
-	// buttons simply sit a little closer together.
+	// Wine does not implement TB_SETMETRICS (it logs an error); there
+	// addButtons makes the buttons wider.
 	if !isWine() {
 		type tbMetrics struct {
 			size, mask                       uint32
@@ -354,7 +375,10 @@ func addButtons(tb *ui.Toolbar, buttons []tbButton) {
 		tbb := win.TBBUTTON{FsState: co.TBSTATE_ENABLED}
 		if b.icon == "" {
 			tbb.FsStyle = co.BTNS_SEP
-			tbb.IBitmap = int32(ui.DpiX(16))
+			tbb.IBitmap = int32(ui.DpiX(8))
+			if isWine() {
+				tbb.IBitmap += int32(ui.DpiX(8)) // the space between buttons
+			}
 		} else {
 			text := syscall.StringToUTF16(b.text)
 			toolbarStrings = append(toolbarStrings, text)
@@ -374,11 +398,30 @@ func addButtons(tb *ui.Toolbar, buttons []tbButton) {
 			tbb.IString = &text[0]
 		}
 		h.SendMessage(co.TB_ADDBUTTONS, 1, win.LPARAM(unsafe.Pointer(&tbb)))
-		if b.icon != "" && b.width > 0 && !b.showText {
+		switch {
+		case b.icon == "":
+		case isWine():
+			setButtonWidth(tb, b.id, wineButtonWidth(h, toolbarButtons[h][b.id]))
+		case b.width > 0 && !b.showText:
 			setButtonWidth(tb, b.id, b.width)
 		}
 	}
 	h.SendMessage(co.TB_AUTOSIZE, 0, 0)
+}
+
+// wineButtonWidth returns the room that a button takes on Windows, with the
+// space next to it. Wine leaves out that space and the padding of labels.
+func wineButtonWidth(h win.HWND, b buttonLook) int {
+	hdc, _, _ := procGetDC.Call(uintptr(h))
+	defer procReleaseDC.Call(uintptr(h), hdc)
+	font, _ := h.SendMessage(co.WM_GETFONT, 0, 0)
+	old, _, _ := procSelectObject.Call(hdc, font)
+	defer procSelectObject.Call(hdc, old)
+	pad := ui.DpiX(16)
+	if b.showText {
+		pad = ui.DpiX(32)
+	}
+	return int(contentWidth(h, hdc, b)) + pad
 }
 
 // fillToolbar sets up a toolbar with exactly the icons of its buttons.
